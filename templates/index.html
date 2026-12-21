@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Reload the page every 600 seconds (10 minutes) so the data refreshes by itself -->
+  <meta http-equiv="refresh" content="600">
+  <title>Morning Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">Dhaka · Live</p>
+    <h1 class="greeting">{{ greeting }}</h1>
+  </header>
+
+  <main class="grid">
+
+    <section class="card wide">
+      <h2>Weather</h2>
+      {% if cards.weather.ok %}
+        <div class="cities">
+          {% for w in cards.weather.data %}
+            <div class="city">
+              <h3>{{ w.city }}</h3>
+              <p class="temp">{{ w.temp }}°</p>
+              <p class="meta">High {{ w.high }}° · Low {{ w.low }}°</p>
+              <p class="meta">Humidity {{ w.humidity }}% · Wind {{ w.wind }} km/h</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="error">{{ cards.weather.error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card wide">
+      <h2>Top headlines</h2>
+      {% if cards.headlines.ok %}
+        <ol class="news">
+          {% for item in cards.headlines.data %}
+            <li>
+              <span class="tag {{ item.region|lower }}">{{ item.region }}</span>
+              <a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.title }}</a>
+              <span class="source">{{ item.source }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="error">{{ cards.headlines.error }}</p>
+      {% endif %}
+    </section>
+
+  </main>
+
+  <footer>Updates every 10 minutes</footer>
+</body>
+</html>
