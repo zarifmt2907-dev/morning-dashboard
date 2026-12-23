@@ -4,7 +4,7 @@ from threading import Lock
 import feedparser
 import requests
 
-TIMEOUT = 5            # seconds to wait before giving up on a request
+TIMEOUT = 8            # seconds to wait before giving up on a request
 CACHE_TTL = 600        # 10 minutes, in seconds
 
 # Each city: (name, latitude, longitude)
@@ -45,29 +45,34 @@ def _cached(key, loader):
 
 def get_weather():
     def load():
+        # One request for all three cities, instead of three separate requests.
+        lats = ",".join(str(lat) for _, lat, _ in CITIES)
+        lons = ",".join(str(lon) for _, _, lon in CITIES)
+        r = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": lats,
+                "longitude": lons,
+                "current": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+                "daily": "temperature_2m_max,temperature_2m_min",
+                "timezone": "Asia/Dhaka",
+                "forecast_days": 1,
+            },
+            timeout=TIMEOUT,
+        )
+        r.raise_for_status()
+        data = r.json()
+
+        # With several cities, Open-Meteo returns a list: one entry per city, in the same order.
         results = []
-        for name, lat, lon in CITIES:
-            r = requests.get(
-                "https://api.open-meteo.com/v1/forecast",
-                params={
-                    "latitude": lat,
-                    "longitude": lon,
-                    "current": "temperature_2m,relative_humidity_2m,wind_speed_10m",
-                    "daily": "temperature_2m_max,temperature_2m_min",
-                    "timezone": "Asia/Dhaka",
-                    "forecast_days": 1,
-                },
-                timeout=TIMEOUT,
-            )
-            r.raise_for_status()
-            data = r.json()
+        for (name, _, _), city_data in zip(CITIES, data):
             results.append({
                 "city": name,
-                "temp": round(data["current"]["temperature_2m"]),
-                "humidity": data["current"]["relative_humidity_2m"],
-                "wind": round(data["current"]["wind_speed_10m"]),
-                "high": round(data["daily"]["temperature_2m_max"][0]),
-                "low": round(data["daily"]["temperature_2m_min"][0]),
+                "temp": round(city_data["current"]["temperature_2m"]),
+                "humidity": city_data["current"]["relative_humidity_2m"],
+                "wind": round(city_data["current"]["wind_speed_10m"]),
+                "high": round(city_data["daily"]["temperature_2m_max"][0]),
+                "low": round(city_data["daily"]["temperature_2m_min"][0]),
             })
         return results
 
