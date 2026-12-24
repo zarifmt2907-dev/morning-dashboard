@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Flask, render_template
 
-from fetchers import get_headlines, get_weather
+from fetchers import get_defense, get_headlines, get_weather
 
 app = Flask(__name__)
 
@@ -15,12 +15,12 @@ def get_greeting():
     minutes = now.hour * 60 + now.minute  # minutes since midnight
 
     if minutes <= 12 * 60:        # 00:00 to 12:00
-        return "Good Morning"
+        return "Good morning"
     if minutes <= 16 * 60:        # 12:01 to 16:00
-        return "Good Noon"
+        return "Good noon"
     if minutes <= 18 * 60:        # 16:01 to 18:00
-        return "Good Afternoon"
-    return "Good Evening"         # 18:01 to 23:59
+        return "Good afternoon"
+    return "Good evening"         # 18:01 to 23:59
 
 
 @app.route("/")
@@ -29,6 +29,7 @@ def index():
     loaders = [
         ("weather", get_weather),
         ("headlines", get_headlines),
+        ("defense", get_defense),
     ]
     for name, loader in loaders:
         try:
