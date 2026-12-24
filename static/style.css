@@ -148,6 +148,13 @@ header { margin-bottom: 36px; }
 }
 
 .error { color: var(--error); margin: 0; }
+/* Defense news card: a red-tinted border and heading */
+.card.defense {
+  border-color: rgba(255, 130, 120, 0.45);
+  background: linear-gradient(160deg, rgba(120, 30, 40, 0.22), rgba(255, 255, 255, 0.04));
+}
+
+.card.defense h2 { color: #ff9a8b; }
 
 footer {
   margin-top: 28px;
