@@ -55,6 +55,23 @@
       {% endif %}
     </section>
 
+    <section class="card wide defense">
+      <h2>Defense news</h2>
+      {% if cards.defense.ok %}
+        <ol class="news">
+          {% for item in cards.defense.data %}
+            <li>
+              <span class="tag {{ item.region|lower }}">{{ item.region }}</span>
+              <a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.title }}</a>
+              <span class="source">{{ item.source }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="error">{{ cards.defense.error }}</p>
+      {% endif %}
+    </section>
+
   </main>
 
   <footer>Updates every 10 minutes</footer>
