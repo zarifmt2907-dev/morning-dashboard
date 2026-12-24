@@ -21,7 +21,24 @@ NEWS_FEEDS = [
     ("Bangladesh", "Prothom Alo", "https://www.prothomalo.com/feed/"),
     ("Bangladesh", "Somoy TV", "https://www.somoynews.tv/rss/"),
 ]
-ITEMS_PER_REGION = 3   # 3 world + 3 Bangladesh = 6 headlines
+
+# Words that mark a headline as defense news (English and Bangla)
+DEFENSE_WORDS = [
+    "army", "military", "defence", "defense", "navy", "air force",
+    "troops", "missile", "border",
+    "সেনা", "সামরিক", "প্রতিরক্ষা", "নৌ", "বিমান বাহিনী",
+]
+
+# Each defense source: (region, source name, RSS address, keywords or None)
+# None means every headline counts. A list means only headlines with a keyword count.
+DEFENSE_FEEDS = [
+    ("World", "Defense News", "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml", None),
+    ("World", "Breaking Defense", "https://breakingdefense.com/feed/", None),
+    ("Bangladesh", "Daily Star", "https://www.thedailystar.net/frontpage/rss.xml", DEFENSE_WORDS),
+    ("Bangladesh", "Prothom Alo", "https://www.prothomalo.com/feed/", DEFENSE_WORDS),
+]
+
+ITEMS_PER_REGION = 3   # 3 world + 3 Bangladesh = 6 items per card
 
 _cache = {}            # key -> (time saved, value)
 _lock = Lock()         # keeps the cache safe if two requests arrive at once
@@ -84,32 +101,52 @@ def get_rates():
     return _cached("rates", load)
 
 
+def _collect(feed_list, region_items_count, filter_defense=False):
+    """Read RSS feeds and return up to ITEMS_PER_REGION items per region."""
+    items = []
+    for region in ("World", "Bangladesh"):
+        region_items = []
+        for feed_region, source, url, *rest in feed_list:
+            if feed_region != region:
+                continue
+            keywords = rest[0] if rest else None
+            try:
+                r = requests.get(url, timeout=TIMEOUT)
+                r.raise_for_status()
+            except requests.RequestException:
+                continue  # skip this source and try the next one
+            feed = feedparser.parse(r.content)
+            for entry in feed.entries:
+                if len(region_items) >= ITEMS_PER_REGION:
+                    break
+                title = entry.get("title", "(no title)")
+                if keywords and not any(k in title.lower() for k in keywords):
+                    continue  # not defense news, skip it
+                region_items.append({
+                    "region": region,
+                    "title": title,
+                    "link": entry.get("link", "#"),
+                    "source": source,
+                })
+        items.extend(region_items)
+    return items
+
+
 def get_headlines():
     def load():
-        items = []
-        for region in ("World", "Bangladesh"):
-            region_items = []
-            for feed_region, source, url in NEWS_FEEDS:
-                if feed_region != region:
-                    continue
-                try:
-                    r = requests.get(url, timeout=TIMEOUT)
-                    r.raise_for_status()
-                except requests.RequestException:
-                    continue  # skip this source and try the next one
-                feed = feedparser.parse(r.content)
-                for entry in feed.entries:
-                    if len(region_items) >= ITEMS_PER_REGION:
-                        break
-                    region_items.append({
-                        "region": region,
-                        "title": entry.get("title", "(no title)"),
-                        "link": entry.get("link", "#"),
-                        "source": source,
-                    })
-            items.extend(region_items)
+        items = _collect(NEWS_FEEDS, ITEMS_PER_REGION)
         if not items:
             raise RuntimeError("No headlines could be loaded")
         return items
 
     return _cached("headlines", load)
+
+
+def get_defense():
+    def load():
+        items = _collect(DEFENSE_FEEDS, ITEMS_PER_REGION)
+        if not items:
+            raise RuntimeError("No defense news could be loaded")
+        return items
+
+    return _cached("defense", load)
