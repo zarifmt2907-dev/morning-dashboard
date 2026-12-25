@@ -38,6 +38,40 @@
       {% endif %}
     </section>
 
+    <section class="card">
+      <h2>Air quality · Dhaka</h2>
+      {% if cards.air.ok %}
+        <p class="temp">{{ cards.air.data.aqi }}</p>
+        <p class="meta">US AQI · {{ cards.air.data.label }}</p>
+        <p class="meta">PM2.5 {{ cards.air.data.pm25 }} µg/m³</p>
+      {% else %}
+        <p class="error">{{ cards.air.error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Prayer times · Dhaka</h2>
+      {% if cards.prayer.ok %}
+        <ul class="prayer">
+          {% for p in cards.prayer.data %}
+            <li><span>{{ p.name }}</span><strong>{{ p.time }}</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="error">{{ cards.prayer.error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card wide quote">
+      <h2>Quote of the day</h2>
+      {% if cards.quote.ok %}
+        <blockquote>“{{ cards.quote.data.text }}”</blockquote>
+        <p class="author">— {{ cards.quote.data.author }}</p>
+      {% else %}
+        <p class="error">{{ cards.quote.error }}</p>
+      {% endif %}
+    </section>
+
     <section class="card wide">
       <h2>Top headlines</h2>
       {% if cards.headlines.ok %}
@@ -69,6 +103,19 @@
         </ol>
       {% else %}
         <p class="error">{{ cards.defense.error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card wide">
+      <h2>On this day in history</h2>
+      {% if cards.history.ok %}
+        <ul class="history">
+          {% for e in cards.history.data %}
+            <li><span class="year">{{ e.year }}</span>{{ e.text }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="error">{{ cards.history.error }}</p>
       {% endif %}
     </section>
 
