@@ -23,12 +23,12 @@ def get_greeting():
     minutes = now.hour * 60 + now.minute  # minutes since midnight
 
     if minutes <= 12 * 60:        # 00:00 to 12:00
-        return "Good morning"
+        return "Good Morning"
     if minutes <= 16 * 60:        # 12:01 to 16:00
-        return "Good noon"
+        return "Good Noon"
     if minutes <= 18 * 60:        # 16:01 to 18:00
-        return "Good afternoon"
-    return "Good evening"         # 18:01 to 23:59
+        return "Good Afternoon"
+    return "Good Evening"         # 18:01 to 23:59
 
 
 @app.route("/")
