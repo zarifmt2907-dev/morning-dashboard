@@ -2,7 +2,15 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Flask, render_template
 
-from fetchers import get_defense, get_headlines, get_weather
+from fetchers import (
+    get_air_quality,
+    get_defense,
+    get_headlines,
+    get_history,
+    get_prayer_times,
+    get_quote,
+    get_weather,
+)
 
 app = Flask(__name__)
 
@@ -28,8 +36,12 @@ def index():
     cards = {}
     loaders = [
         ("weather", get_weather),
+        ("air", get_air_quality),
+        ("prayer", get_prayer_times),
+        ("quote", get_quote),
         ("headlines", get_headlines),
         ("defense", get_defense),
+        ("history", get_history),
     ]
     for name, loader in loaders:
         try:
